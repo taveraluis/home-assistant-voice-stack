@@ -1,0 +1,26 @@
+name: wyoming-piper
+services:
+  piper:
+    image: rhasspy/wyoming-piper@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+    command: ["--voice", "en_US-amy-low"]
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-10200}:10200"
+    volumes:
+      - voices:/data
+      - ./check.py:/check.py:ro
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/usr/src/.venv/bin/python3", "/check.py"]
+      interval: 30s
+      timeout: 8s
+      start_period: 30s
+      retries: 3
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+volumes:
+  voices:
