@@ -1,7 +1,7 @@
 name: wyoming-piper
 services:
   piper:
-    image: rhasspy/wyoming-piper@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+    build: .
     command: ["--voice", "en_US-amy-low"]
     restart: unless-stopped
     init: true
