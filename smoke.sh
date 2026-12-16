@@ -11,5 +11,5 @@ docker run --rm -v "$tmp:/out" python:3.13-slim sh -ec '
 '
 for lang in en es; do
   afconvert -f WAVE -d LEI16@16000 "$tmp/$lang.wav" "$tmp/${lang}16.wav"
-  docker compose exec -T bridge python -B check.py "$lang" < "$tmp/${lang}16.wav"
+  docker compose exec -T asr python -B check.py "$lang" < "$tmp/${lang}16.wav"
 done

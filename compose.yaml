@@ -1,0 +1,50 @@
+name: home-assistant-voice-stack
+services:
+  asr:
+    build: ./asr
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${ASR_PORT:-10300}:10300"
+    environment:
+      AUTO_LANGUAGE: "${AUTO_LANGUAGE:-1}"
+      MLX_HOST: ${MLX_HOST:-host.docker.internal}
+      MLX_PORT: ${MLX_PORT:-11234}
+      MLX_MODEL: ${MLX_MODEL:-mlx-community/Qwen3-ASR-0.6B-8bit}
+      ALLOWED_PEERS: ${ALLOWED_PEERS:-}
+    healthcheck:
+      test: ["CMD", "python", "-B", "check.py"]
+      interval: 30s
+      timeout: 6s
+      start_period: 5s
+      retries: 3
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+  piper:
+    build: ./piper
+    command: ["--voice", "en_US-amy-low"]
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PIPER_PORT:-10200}:10200"
+    volumes:
+      - voices:/data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/usr/src/.venv/bin/python3", "/check.py"]
+      interval: 30s
+      timeout: 8s
+      start_period: 30s
+      retries: 3
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+volumes:
+  voices:

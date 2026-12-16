@@ -12,3 +12,6 @@ p.write_text(s.replace(marker, """            from .bilingual import choose
             voice_name = choose(text, voice_name)
 """ + marker))
 PY
+
+COPY check.py /check.py
+COPY test_voices.py /usr/src/test_voices.py
