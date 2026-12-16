@@ -10,6 +10,7 @@ services:
     ports:
       - "${BIND_IP:-127.0.0.1}:${PORT:-10300}:10300"
     environment:
+      AUTO_LANGUAGE: "${AUTO_LANGUAGE:-1}"
       MLX_HOST: ${MLX_HOST:-host.docker.internal}
       MLX_PORT: ${MLX_PORT:-11234}
       MLX_MODEL: ${MLX_MODEL:-mlx-community/Qwen3-ASR-0.6B-8bit}

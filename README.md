@@ -52,9 +52,9 @@ docker compose logs --tail 10 bridge
 ## Connect Home Assistant
 
 1. In **Settings → Devices & services → Add integration**, choose [Wyoming Protocol](https://www.home-assistant.io/integrations/wyoming/). Enter the Mac's LAN IP and published port (default 10300). If replacing a bridge at the same address, reload the existing entry instead.
-2. In **Settings → Voice assistants**, edit each assistant. Select `mac-qwen-asr` under speech-to-text. Choose English for one assistant and Spanish for the other. Keep a matching language and voice in Piper. Save each assistant.
-3. On a Voice Preview Edition, assign separate wake words to the two assistants. For example, pair Okay Nabu with English and Hey Jarvis with Spanish. The center button uses the primary assistant. Recognition alone does not switch the reply voice.
-4. Try both wake words and check Assist debug for the selected engine and transcription. If the Mac is offline, manually select the previous Whisper service in each assistant.
+2. In **Settings → Voice assistants**, select the Mac recognizer and an English assistant with a multilingual conversation agent. Set it as the primary assistant on your speaker, select Okay Nabu and disable the second wake word.
+3. With `AUTO_LANGUAGE=1` (default), the bridge omits the language hint so the model can recognize English and Spanish from the audio. Set it to 0 to force the pipeline language. The current pipeline language still governs built-in intents. Spanish device commands may require a conversation agent with access to the exposed devices.
+4. For matching voices, use [bilingual Piper](https://github.com/taveraluis/wyoming-piper-compose). The agent should reply in the language of the current question. If the Mac goes offline, manually select the previous recognizer and speech synthesizer.
 
 ## Operations
 

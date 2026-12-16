@@ -39,7 +39,7 @@ def recognize(audio, lang):
         f.writeframes(audio)
     b = secrets.token_hex(20)
     fields = {"model": model, "response_format": "json"}
-    if lang:
+    if lang and os.getenv("AUTO_LANGUAGE") != "1":
         fields["language"] = lang
     data = "".join(
         f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
@@ -93,7 +93,7 @@ async def handle(r, w):
                         await asyncio.to_thread(recognize, audio, lang) if audio else ""
                     )
                 print(f"lang={lang} seconds={time.monotonic() - start:.3f}")
-                await async_write_event(Transcript(text, language=lang).event(), w)
+                await async_write_event(Transcript(text, language=None if os.getenv("AUTO_LANGUAGE") == "1" else lang).event(), w)
                 return
     except (ConnectionError, TimeoutError) as ex:
         print(type(ex).__name__)
