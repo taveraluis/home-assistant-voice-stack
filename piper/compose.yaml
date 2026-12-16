@@ -1,0 +1,26 @@
+name: wyoming-piper
+services:
+  piper:
+    build: .
+    command: ["--voice", "en_US-amy-low"]
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-10200}:10200"
+    volumes:
+      - voices:/data
+      - ./check.py:/check.py:ro
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/usr/src/.venv/bin/python3", "/check.py"]
+      interval: 30s
+      timeout: 8s
+      start_period: 30s
+      retries: 3
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+volumes:
+  voices:
