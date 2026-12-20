@@ -62,3 +62,7 @@ After verification, run `docker compose down` in each old checkout. Omit `-v` to
 - Run `docker compose logs --tail 30 asr piper` to diagnose issues. The ASR health check verifies discovery and model availability. The Piper check verifies voice discovery. Use `sh verify.sh` for actual inference.
 - After updates, run `docker compose up -d --build --wait`. Both services restart unless manually stopped. Unhealthy status alone does not cause a restart.
 - Run `docker compose down` to remove the containers and network while retaining voices. Switch Home Assistant to alternative speech engines first if you need continuous service.
+
+## Optional Assist tools
+
+The [private access design](assist-access.md) describes a proposed read-only shopping list pilot. The speech stack runs independently and this Compose project does not enable external tools.
