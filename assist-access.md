@@ -1,22 +1,17 @@
-# Private shopping list access for Assist
+# Direct MCP access for Assist
 
-## Decision of 2026-12-19
+## Preferred design
 
-Use a separate test assistant with an OAuth-protected Streamable HTTP MCP gateway. Keep speech and native device handling unchanged. The gateway adds a service to maintain, but it can enforce permissions independently of the model.
+Connect Home Assistant's native MCP Client directly to each service over private HTTPS. Keep local speech, Qwen inference and device control unchanged. Avoid per-action scripts and custom integrations. Use the tools available to the service account without a separate voice allowlist. A shared speaker can trigger changes or reveal data to people nearby.
 
-[Home Assistant's MCP Client](https://www.home-assistant.io/integrations/mcp/) supports OAuth. The [Core 2026.12.2 setup flow](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/mcp/config_flow.py) accepts a URL for manual setup. Static tokens in the discovery path apply to Supervisor apps. A KitchenOwl account token can authorize several tools, including mutations. Never give it to Assist or put it in a URL.
+## KitchenOwl compatibility
 
-## Access contract
+The [Core 2026.12.2 setup flow](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/mcp/config_flow.py) takes a URL for manual connections. It supports [OAuth](https://www.home-assistant.io/integrations/mcp/). Its static token path is for Supervisor app discovery. The tested KitchenOwl MCP endpoint requires a bearer token. Manual pairing is blocked until the client accepts a bearer credential or the server provides compatible OAuth. Check other servers independently.
 
-- Default to no access. Configure one approved household and list on the server. Advertise only `list_groceries` with no arguments. Reject extra arguments, alternate tools and arbitrary destinations before contacting KitchenOwl.
-- Authenticate every MCP request. Validate issuer, audience, expiry and read scope. Keep a separate, least-privileged KitchenOwl credential in the gateway. Never reuse personal agent credentials.
-- Fetch fresh data each time. Return only grocery names, quantities and units. Treat text as untrusted data. Omit notes, links and metadata. Keep payloads and tokens out of logs. Anyone nearby can hear a reply. Leave task and document access disabled by default.
-- Isolate the test agent from native shopping list tools. On failure report unavailability in the requested language. Never substitute another list or a previous answer.
+This supersedes the 2026-12-19 proposal for an OAuth gateway enforcing a single read-only operation. That design added a service to maintain. No gateway is selected or deployed.
 
-## Deployment gates and rollback
+## Verification and rollback
 
-Run the gateway separately with Docker Compose on loopback behind Tailscale Serve HTTPS. Check configuration, health and existing routes. From Home Assistant itself verify DNS, TLS and an authentication challenge before supplying credentials. Require OAuth discovery and a successful authorized read. Never fall back to plaintext or a public endpoint.
+Before connecting, verify reachability and TLS from Home Assistant, then authenticate through supported settings with a dedicated revocable credential. Never put tokens in URLs, Git or logs. Verify discovery and check what tools are available before enabling them. Use a separate test assistant and a non-destructive lookup. Check changed quantities in both languages and distinguish KitchenOwl from the native shopping list. Report failures without repeating stale results.
 
-Verify missing, expired and revoked credentials fail. Check that other lists and mutations are rejected. Compare changed quantities against fresh tool traces in both languages. Confirm existing device control still works.
-
-To roll back, disconnect the test agent, revoke OAuth grants and the dedicated backend token, remove the test integration and its unused credentials, and stop only the gateway and its own Serve route. Verify access fails and speech still works.
+To disconnect, deselect the tool set, remove the test integration, revoke the credential and verify denial. Confirm speech and existing device control still work.

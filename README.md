@@ -65,4 +65,4 @@ After verification, run `docker compose down` in each old checkout. Omit `-v` to
 
 ## Optional Assist tools
 
-The [private access design](assist-access.md) describes a proposed read-only shopping list pilot. The speech stack runs independently and this Compose project does not enable external tools.
+The [private access design](assist-access.md) describes direct MCP authentication and the KitchenOwl compatibility gap. The speech stack runs independently and this Compose project does not enable external tools.
