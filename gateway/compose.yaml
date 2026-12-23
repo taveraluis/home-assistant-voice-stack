@@ -11,7 +11,7 @@ services:
       - "${LAN_IP:-127.0.0.1}:${PORT:-8092}:8092"
     environment:
       UPSTREAM: ${UPSTREAM:?Set the HTTPS hostname of the service host}
-      LAN_NAME: ${LAN_NAME:-mini.lan}
+      LAN_NAME: ${LAN_NAME:-mini.local}
       LAN_IP: ${LAN_IP:-127.0.0.1}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

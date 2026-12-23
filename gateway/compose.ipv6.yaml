@@ -1,0 +1,4 @@
+services:
+  gateway:
+    ports:
+      - "[${LAN_IPV6:?Use a stable private LAN IPv6 address}]:${PORT:-8092}:8092"

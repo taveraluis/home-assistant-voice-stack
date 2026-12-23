@@ -70,7 +70,7 @@ def check(host, ip, port, tls, services):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", default="mini.lan")
+    parser.add_argument("--host", default="mini.local")
     parser.add_argument("--ip", help="Optional DNS override for the local HTTP check")
     parser.add_argument("--port", type=int, default=8092)
     parser.add_argument("--tls", action="store_true")
