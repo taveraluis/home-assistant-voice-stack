@@ -1,22 +1,39 @@
-# Direct MCP access for Assist
+# Trusted LAN MCP gateway for Assist
 
-## Preferred design
+## Decision • 2026-12-22
 
-Connect Home Assistant's native MCP Client directly to each service over private HTTPS. Keep local speech, Qwen inference and device control unchanged. Avoid per-action scripts and custom integrations. Use the tools available to the service account without a separate voice allowlist. A shared speaker can trigger changes or reveal data to people nearby.
+Use the [native MCP Client](https://www.home-assistant.io/integrations/mcp/) with one Streamable HTTP endpoint per service. Caddy forwards requests to a fixed upstream over verified HTTPS and replaces the Authorization header. This avoids custom integrations, per-action scripts and changes to the speech pipeline. Each service retains its own tool names, sessions and permissions.
 
-## KitchenOwl compatibility
+**Trust boundary.** There is no client authentication or tool allowlist on the LAN. A client that can reach the port can read and change data, including deletion where the service allows it. HTTP traffic on this hop is unencrypted. Host and browser Origin checks help prevent accidental browser calls but do not identify clients. Bind only to a trusted LAN address. Do not publish this port via a tunnel, public link or port forwarding. Keep the backend services authenticated.
 
-The [Core 2026.12.2 setup flow](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/mcp/config_flow.py) takes a URL for manual connections. It supports [OAuth](https://www.home-assistant.io/integrations/mcp/). Its static token path is for Supervisor app discovery. The tested KitchenOwl MCP endpoint requires a bearer token. Manual pairing is blocked until the client accepts a bearer credential or the server provides compatible OAuth. Check other servers independently.
+## Install
 
-This supersedes the 2026-12-19 proposal for an OAuth gateway enforcing a single read-only operation. That design added a service to maintain. No gateway is selected or deployed.
+From the gateway directory, copy .env.example to .env. Set LAN_IP to the reserved LAN address, LAN_NAME to the local DNS record and UPSTREAM to the backend HTTPS host without scheme or port. The default loopback binding is for local tests. Verify the gateway container can reach the upstream Tailscale Serve URLs. Each service must already expose its MCP endpoint.
 
-## Verification and rollback
+| Home Assistant URL | Upstream HTTPS port and path | Token file |
+| --- | --- | --- |
+| `http://mini.lan:8092/kitchenowl/mcp` | `8080/mcp` | `secrets/kitchenowl` |
+| `http://mini.lan:8092/vikunja/mcp` | `3456/api/v2/mcp` | `secrets/vikunja` |
+| `http://mini.lan:8092/outline/mcp` | `8443/mcp` | `secrets/outline` |
 
-Before connecting, verify reachability and TLS from Home Assistant, then authenticate through supported settings with a dedicated revocable credential. Never put tokens in URLs, Git or logs. Verify discovery and check what tools are available before enabling them. Use a separate test assistant and a non-destructive lookup. Check changed quantities in both languages and distinguish KitchenOwl from the native shopping list. Report failures without repeating stale results.
+Provision a new revocable credential per upstream for this gateway. Never reuse an existing client credential. Use a KitchenOwl long-lived token, a Vikunja MCP token and an Outline API key. Store only the raw value of each token in its own file. Keep secrets/ owner-only (0700) and files at 0600. Never put credentials in the URL or commits. Missing files leave the respective route at HTTP 503.
 
-To disconnect, deselect the tool set, remove the test integration, revoke the credential and verify denial. Confirm speech and existing device control still work.
+```sh
+mkdir -p -m 700 secrets
+docker compose config --quiet
+docker compose up -d --wait
+python3 check.py kitchenowl vikunja outline
+```
 
-## Direct MCP checks on 2026-12-21
+Pass only connected service names to check.py. It verifies service discovery and expects disconnected routes to return 503. If the host uses different DNS, supply --ip with the LAN address for a server-side test and verify DNS separately from Home Assistant. The health check only tests the gateway process.
+
+In Home Assistant, add a Model Context Protocol Client entry per active URL. Select each tool set in the conversation agent while retaining Device control. Verify an actual tool result in the saved Assist trace. Check fresh quantities in both languages, distinguish KitchenOwl from the native list and check model context usage as tools are added.
+
+## Rotation and rollback
+
+Rotate one credential by installing a newly issued file, recreating the gateway with `docker compose up -d --force-recreate --wait`, checking discovery and revoking the old credential. For an immediate disconnect, revoke at the upstream service first. Remove its file and recreate the gateway. Deselect the tool set and remove the matching MCP entry in Home Assistant. For full rollback run `docker compose down` in gateway only, revoke all gateway credentials and confirm that device control and speech still work.
+
+## Historical direct MCP checks on 2026-12-21
 
 All three deployments rejected anonymous MCP initialization with HTTP 401. Check the content type and the authorization challenge before treating a discovery URL as usable.
 

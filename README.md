@@ -65,4 +65,4 @@ After verification, run `docker compose down` in each old checkout. Omit `-v` to
 
 ## Optional Assist tools
 
-The [private access design](assist-access.md) describes direct MCP authentication and the KitchenOwl compatibility gap. The speech stack runs independently and this Compose project does not enable external tools.
+The optional [LAN MCP gateway](assist-access.md) connects Home Assistant to KitchenOwl, Vikunja and Outline. It has its own Compose project, independent of speech. Use it only on a trusted network. Anyone who can reach the gateway can use the connected accounts’ MCP permissions.

@@ -1,0 +1,46 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+# Each service gets its own session, tool namespace and fixed upstream.
+(mcp) {
+	handle /{args[0]}/mcp {
+		@missing expression `{env.{args[0]}_token} == "" || {env.{args[0]}_token} == null`
+		respond @missing "Service credential missing" 503
+		rewrite * {args[2]}
+		reverse_proxy https://{$UPSTREAM}:{args[1]} {
+			header_up Host {$UPSTREAM}:{args[1]}
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			header_up Authorization "Bearer {env.{args[0]}_token}"
+			header_down -Set-Cookie
+			header_down -WWW-Authenticate
+			flush_interval -1
+		}
+	}
+}
+
+:8092 {
+	@invalid not host {$LAN_NAME} {$LAN_IP} 127.0.0.1 {$UPSTREAM}
+	@browser header Origin *
+	@query expression `{http.request.uri.query} != ""`
+	@badmethod not method GET POST DELETE
+	@badpost {
+		method POST
+		not header Content-Type application/json*
+	}
+	route {
+		respond @invalid 421
+		respond @browser 403
+		respond @query 400
+		respond @badmethod 405
+		respond @badpost 415
+		respond /health "ok" 200
+		import mcp kitchenowl 8080 /mcp
+		import mcp vikunja 3456 /api/v2/mcp
+		import mcp outline 8443 /mcp
+		respond 404
+	}
+}
