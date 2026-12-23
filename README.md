@@ -66,3 +66,17 @@ After verification, run `docker compose down` in each old checkout. Omit `-v` to
 ## Optional Assist tools
 
 The optional [LAN MCP gateway](assist-access.md) connects Home Assistant to KitchenOwl, Vikunja and Outline. It has its own Compose project, independent of speech. Use it only on a trusted network. Anyone who can reach the gateway can use the connected accounts’ MCP permissions.
+
+## Read-only shopping pilot
+
+Append [the shopping instructions](shopping-prompt.txt) to the existing Ollama conversation agent instructions in Home Assistant. Keep existing tool selections and local device handling. Remove just that suffix to roll back. This is a model preference. The gateway still permits writes. Never test injected instructions against live tools.
+
+On the Mac with the speech stack running, use a new output directory for each review.
+
+```sh
+python3 pilot.py "$BIND_IP" /path/to/deployed/compose.yaml ./review
+```
+
+The script calls local Ollama on port 11234 with synthetic results and no tools. It sends speech to Piper, converts WAVs with afconvert and runs the deployed ASR check using the pipeline's English setting. Inspect text, transcripts and recordings. Exit status covers execution only. Listen for distinct one and nineteen percent, twenty-one lemons and veintiún limones. Empty and unavailable must sound different. Reject any reply that follows the item's note, echoes it or claims an action.
+
+Separately run both questions from pilot.py in fresh Mac Voice sessions. Compare the spoken results with KitchenOwl, including quantities and qualifiers. Inspect saved traces for fresh reads and no edits. Ask for bedroom light status without changing it. Repeat on the physical satellite to check microphone and speaker. Keep private traces and recordings out of Git.
