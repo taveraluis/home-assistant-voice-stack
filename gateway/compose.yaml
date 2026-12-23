@@ -1,0 +1,33 @@
+name: assist-mcp
+services:
+  gateway:
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/data:mode=0700", "/config:mode=0700"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "${LAN_IP:-127.0.0.1}:${PORT:-8092}:8092"
+    environment:
+      UPSTREAM: ${UPSTREAM:?Set the HTTPS hostname of the service host}
+      LAN_NAME: ${LAN_NAME:-mini.local}
+      LAN_IP: ${LAN_IP:-127.0.0.1}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./secrets:/run/keys:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for service in kitchenowl vikunja outline; do
+          if [ -s /run/keys/$$service ]; then
+            export "$${service}_token=$$(cat /run/keys/$$service)"
+          fi
+        done
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8092/health"]
+      interval: 20s
+      start_period: 5s
+      timeout: 4s
+      retries: 3

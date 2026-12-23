@@ -62,3 +62,7 @@ After verification, run `docker compose down` in each old checkout. Omit `-v` to
 - Run `docker compose logs --tail 30 asr piper` to diagnose issues. The ASR health check verifies discovery and model availability. The Piper check verifies voice discovery. Use `sh verify.sh` for actual inference.
 - After updates, run `docker compose up -d --build --wait`. Both services restart unless manually stopped. Unhealthy status alone does not cause a restart.
 - Run `docker compose down` to remove the containers and network while retaining voices. Switch Home Assistant to alternative speech engines first if you need continuous service.
+
+## Optional Assist tools
+
+The optional [LAN MCP gateway](assist-access.md) connects Home Assistant to KitchenOwl, Vikunja and Outline. It has its own Compose project, independent of speech. Use it only on a trusted network. Anyone who can reach the gateway can use the connected accounts’ MCP permissions.
