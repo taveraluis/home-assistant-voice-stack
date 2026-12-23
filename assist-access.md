@@ -12,11 +12,14 @@ From the gateway directory, copy .env.example to .env. Set LAN_IP to the reserve
 
 If the client resolves the host over IPv6, add LAN_IPV6 with a stable private IPv6 address and COMPOSE_FILE=compose.yaml:compose.ipv6.yaml to the local .env on macOS or Linux. Check both address families after restarts or network changes. Avoid a wildcard or globally routable bind. Verify the gateway container can reach the upstream Tailscale Serve URLs. Each service must already expose its MCP endpoint.
 
-| Home Assistant URL | Upstream HTTPS port and path | Token file |
-| --- | --- | --- |
-| `http://mini.local:8092/kitchenowl/mcp` | `8080/mcp` | `secrets/kitchenowl` |
-| `http://mini.local:8092/vikunja/mcp` | `3456/api/v2/mcp` | `secrets/vikunja` |
-| `http://mini.local:8092/outline/mcp` | `8443/mcp` | `secrets/outline` |
+Open the Home Assistant web interface in a browser. Use the three MCP URLs below when adding integrations. Replace the example hostnames and ports if your setup differs.
+
+| Service | Local URL | Upstream HTTPS port and path | Gateway token file |
+| --- | --- | --- | --- |
+| Home Assistant web interface | [http://homeassistant.local:8123/](http://homeassistant.local:8123/) | Direct connection | None |
+| KitchenOwl MCP | `http://mini.local:8092/kitchenowl/mcp` | `8080/mcp` | `secrets/kitchenowl` |
+| Vikunja MCP | `http://mini.local:8092/vikunja/mcp` | `3456/api/v2/mcp` | `secrets/vikunja` |
+| Outline MCP | `http://mini.local:8092/outline/mcp` | `8443/mcp` | `secrets/outline` |
 
 Provision a new revocable credential per upstream for this gateway. Never reuse an existing client credential. Use a KitchenOwl long-lived token, a Vikunja MCP token and an Outline API key. Store only the raw value of each token in its own file. Keep secrets/ owner-only (0700) and files at 0600. Never put credentials in the URL or commits. Missing files leave the respective route at HTTP 503.
 
@@ -29,7 +32,7 @@ python3 check.py kitchenowl vikunja outline
 
 Pass only connected service names to check.py. It verifies service discovery and expects disconnected routes to return 503. If the host uses different DNS, supply --ip with the LAN address for a server-side test and verify DNS separately from Home Assistant. The health check only tests the gateway process.
 
-In Home Assistant, add a Model Context Protocol Client entry per active URL. Select each tool set in the conversation agent while retaining Device control. Verify an actual tool result in the saved Assist trace. Check fresh quantities in both languages, distinguish KitchenOwl from the native list and check model context usage as tools are added.
+In Home Assistant, add a Model Context Protocol Client entry for each active MCP URL. Select each tool set in the conversation agent while retaining Device control. Verify an actual tool result in the saved Assist trace. Check fresh quantities in both languages, distinguish KitchenOwl from the native list and check model context usage as tools are added.
 
 ## Rotation and rollback
 
